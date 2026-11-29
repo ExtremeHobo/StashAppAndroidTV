@@ -72,16 +72,9 @@ object AppPin {
         val sharedPrefs = PreferenceManager.getDefaultSharedPreferences(context)
         val sharedConfig = PresencePinUnlock.configFrom(sharedPrefs, context)
 
-        val protoUninitialized =
-            !proto.presenceUnlockEnabled &&
-                proto.haUrl.isBlank() &&
-                proto.haToken.isBlank() &&
-                proto.haSamEntity.isBlank() &&
-                proto.haMeghanEntity.isBlank() &&
-                proto.haGuestEntity.isBlank()
-
-        if (protoUninitialized && sharedConfig.isConfigured) {
-            // One-time migration path for devices configured before presence prefs moved to DataStore.
+        if (!protoConfig.isConfigured && sharedConfig.isConfigured) {
+            // Fallback migration path: if DataStore is missing a complete HA config
+            // but SharedPreferences already has one, trust SP and backfill DataStore.
             runBlocking {
                 context.preferences.updateData {
                     it.updatePinPreferences {
