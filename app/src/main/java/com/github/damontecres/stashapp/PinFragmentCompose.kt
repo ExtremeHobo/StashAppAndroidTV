@@ -73,6 +73,13 @@ class PinFragmentCompose : Fragment(R.layout.pin_dialog) {
         }
 
         val presenceConfig = AppPin.presenceConfig(requireContext())
+        if (!presenceConfig.isConfigured) {
+            android.util.Log.i(
+                "PinFragmentCompose",
+                "Presence unlock inactive: enabled=${presenceConfig.enabled} " +
+                    "hasToken=${presenceConfig.haToken.isNotBlank()}",
+            )
+        }
         if (presenceConfig.isConfigured) {
             view.visibility = View.INVISIBLE
             viewLifecycleOwner.lifecycleScope.launch(StashCoroutineExceptionHandler()) {
