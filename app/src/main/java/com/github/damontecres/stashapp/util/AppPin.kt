@@ -52,7 +52,7 @@ object AppPin {
 
     fun presenceConfig(context: Context): PresencePinUnlock.Config {
         val proto = pinPreferences(context)
-        val config =
+        val protoConfig =
             PresencePinUnlock.Config(
                 enabled = proto.presenceUnlockEnabled,
                 haUrl =
@@ -67,10 +67,37 @@ object AppPin {
                 guestEntity =
                     proto.haGuestEntity.trim().ifBlank { PresencePinUnlock.DEFAULT_GUEST_ENTITY },
             )
-        // If DataStore has presence config but SharedPreferences does not (or differs), heal SP
-        // so any SharedPreferences-only readers stay correct.
+        val sharedPrefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val sharedConfig = PresencePinUnlock.configFrom(sharedPrefs, context)
+
+        val protoUninitialized =
+            !proto.presenceUnlockEnabled &&
+                proto.haUrl.isBlank() &&
+                proto.haToken.isBlank() &&
+                proto.haSamEntity.isBlank() &&
+                proto.haMeghanEntity.isBlank() &&
+                proto.haGuestEntity.isBlank()
+
+        if (protoUninitialized && sharedConfig.isConfigured) {
+            // One-time migration path for devices configured before presence prefs moved to DataStore.
+            runBlocking {
+                context.preferences.updateData {
+                    it.updatePinPreferences {
+                        presenceUnlockEnabled = sharedConfig.enabled
+                        haUrl = sharedConfig.haUrl
+                        haToken = sharedConfig.haToken
+                        haSamEntity = sharedConfig.samEntity
+                        haMeghanEntity = sharedConfig.meghanEntity
+                        haGuestEntity = sharedConfig.guestEntity
+                    }
+                }
+            }
+            return sharedConfig
+        }
+
+        // DataStore is source-of-truth once initialized; heal SP for legacy readers.
         healSharedPreferences(context, proto)
-        return config
+        return protoConfig
     }
 
     fun writePinToSharedPreferences(
