@@ -49,7 +49,10 @@ object PresencePinUnlock {
             get() = enabled && haUrl.isNotBlank() && haToken.isNotBlank()
     }
 
-    fun configFrom(prefs: SharedPreferences, context: Context): Config {
+    fun configFrom(
+        prefs: SharedPreferences,
+        context: Context,
+    ): Config {
         fun key(res: Int) = context.getString(res)
         return Config(
             enabled = prefs.getBoolean(key(R.string.pref_key_presence_unlock_enabled), false),
@@ -78,8 +81,7 @@ object PresencePinUnlock {
         )
     }
 
-    fun configFrom(context: Context): Config =
-        configFrom(PreferenceManager.getDefaultSharedPreferences(context), context)
+    fun configFrom(context: Context): Config = configFrom(PreferenceManager.getDefaultSharedPreferences(context), context)
 
     /**
      * Pure rule: Sam at home, Meghan not at home, guest mode off.

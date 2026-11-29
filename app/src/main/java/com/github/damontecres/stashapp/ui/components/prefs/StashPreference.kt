@@ -21,6 +21,7 @@ import com.github.damontecres.stashapp.proto.StashPreferences
 import com.github.damontecres.stashapp.proto.StreamChoice
 import com.github.damontecres.stashapp.proto.TabType
 import com.github.damontecres.stashapp.proto.ThemeStyle
+import com.github.damontecres.stashapp.util.PresencePinUnlock
 import com.github.damontecres.stashapp.util.StashDreamService
 import com.github.damontecres.stashapp.util.cacheDurationPrefToDuration
 import com.github.damontecres.stashapp.util.isNotNullOrBlank
@@ -33,7 +34,6 @@ import com.github.damontecres.stashapp.util.updatePlaybackPreferences
 import com.github.damontecres.stashapp.util.updateScreensaverPreferences
 import com.github.damontecres.stashapp.util.updateSearchPreferences
 import com.github.damontecres.stashapp.util.updateTabPreferences
-import com.github.damontecres.stashapp.util.PresencePinUnlock
 import com.github.damontecres.stashapp.util.updateUpdatePreferences
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes

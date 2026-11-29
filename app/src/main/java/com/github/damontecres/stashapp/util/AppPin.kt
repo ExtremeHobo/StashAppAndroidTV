@@ -18,7 +18,9 @@ import kotlinx.coroutines.runBlocking
 object AppPin {
     fun pinPreferences(context: Context): PinPreferences =
         runBlocking {
-            context.preferences.data.first().pinPreferences
+            context.preferences.data
+                .first()
+                .pinPreferences
         }
 
     fun hasPin(context: Context): Boolean = resolvePinCode(context).isNotNullOrBlank()
