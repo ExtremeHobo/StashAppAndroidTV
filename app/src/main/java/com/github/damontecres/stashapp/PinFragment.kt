@@ -84,6 +84,12 @@ class PinFragment : Fragment(R.layout.pin_dialog) {
                     pinEditText.requestFocus()
                 }
             }
+        } else {
+            android.util.Log.i(
+                "PinFragment",
+                "Presence unlock inactive: enabled=${presenceConfig.enabled} " +
+                    "hasToken=${presenceConfig.haToken.isNotBlank()}",
+            )
         }
     }
 
