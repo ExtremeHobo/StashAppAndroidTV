@@ -39,10 +39,19 @@ val gitTags =
         .standardOutput.asText
         .get()
 
+// Only match clean semver tags (v1.2.3). Nested release tags like
+// v0.9.1-4-gabc-1-gdef… break Version.fromString and crash Settings.
 val gitDescribe =
     providers
-        .exec { commandLine("git", "describe", "--tags", "--long", "--match=v*") }
-        .standardOutput.asText
+        .exec {
+            commandLine(
+                "git",
+                "describe",
+                "--tags",
+                "--long",
+                "--match=v[0-9]*.[0-9]*.[0-9]",
+            )
+        }.standardOutput.asText
         .getOrElse("v0.0.0")
 
 kotlin {

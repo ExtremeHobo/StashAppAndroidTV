@@ -72,4 +72,16 @@ class VersionCompareTests {
 
         Assert.assertFalse(V_0_2_0.isLessThan(V_0_1_1))
     }
+
+    @Test
+    fun testNestedDescribeParses() {
+        val nested =
+            "0.9.1-4-g30db4b8d-1-g1bb9cf25-2-g44010ad9-3-gbbc1fad5-1-g351e4840-1-g175465f4"
+        val parsed = Version.fromString(nested)
+        Assert.assertEquals(0, parsed.major)
+        Assert.assertEquals(9, parsed.minor)
+        Assert.assertEquals(1, parsed.patch)
+        Assert.assertEquals(4, parsed.numCommits)
+        Assert.assertEquals("30db4b8d", parsed.hash)
+    }
 }

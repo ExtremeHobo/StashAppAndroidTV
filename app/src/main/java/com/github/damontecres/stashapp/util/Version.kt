@@ -75,7 +75,10 @@ data class Version(
         }
 
     companion object {
-        private val VERSION_REGEX = Regex("v?(\\d+)\\.(\\d+)\\.(\\d+)(-(\\d+)-g([a-zA-Z0-9]+))?")
+        // Accepts clean "v0.9.1" / "0.9.1-3-gabcdef" and nested describe tags like
+        // "0.9.1-4-gabc-1-gdef..." by taking the leading semver (+ first -N-gHASH).
+        private val VERSION_REGEX =
+            Regex("v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-(\\d+)-g([a-zA-Z0-9]+))?")
         val V0_26_0 = fromString("v0.26.0")
         val V0_26_2 = fromString("v0.26.2")
         val V0_27_0 = fromString("v0.27.0")
@@ -103,18 +106,16 @@ data class Version(
             if (version == null) {
                 return null
             }
-            val m = VERSION_REGEX.matchEntire(version)
-            return if (m == null) {
-                null
-            } else {
-                val major = m.groups[1]!!.value.toInt()
-                val minor = m.groups[2]!!.value.toInt()
-                val patch = m.groups[3]!!.value.toInt()
-                // group 4 is the optional commit info
-                val numCommits = m.groups[5]?.value?.toInt()
-                val hash = m.groups[6]?.value
-                Version(major, minor, patch, numCommits, hash)
+            val m = VERSION_REGEX.find(version.trim()) ?: return null
+            if (m.range.first != 0) {
+                return null
             }
+            val major = m.groups[1]!!.value.toInt()
+            val minor = m.groups[2]!!.value.toInt()
+            val patch = m.groups[3]!!.value.toInt()
+            val numCommits = m.groups[4]?.value?.toInt()
+            val hash = m.groups[5]?.value
+            return Version(major, minor, patch, numCommits, hash)
         }
 
         /**

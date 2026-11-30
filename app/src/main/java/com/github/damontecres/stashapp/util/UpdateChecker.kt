@@ -99,7 +99,10 @@ class UpdateChecker {
 
         fun getInstalledVersion(context: Context): Version {
             val pkgInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            return Version.fromString(pkgInfo.versionName!!)
+            val name = pkgInfo.versionName.orEmpty()
+            return Version.tryFromString(name)
+                ?: Version.tryFromString(name.substringBefore('-').ifBlank { name })
+                ?: Version(0, 0, 0)
         }
 
         suspend fun getLatestRelease(

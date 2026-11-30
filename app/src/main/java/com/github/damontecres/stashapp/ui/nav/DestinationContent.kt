@@ -3,7 +3,10 @@ package com.github.damontecres.stashapp.ui.nav
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import com.github.damontecres.stashapp.PreferenceScreenOption
+import com.github.damontecres.stashapp.R
 import com.github.damontecres.stashapp.data.DataType
 import com.github.damontecres.stashapp.navigation.Destination
 import com.github.damontecres.stashapp.navigation.NavigationManagerCompose
@@ -22,6 +25,7 @@ import com.github.damontecres.stashapp.ui.pages.MainPage
 import com.github.damontecres.stashapp.ui.pages.MarkerPage
 import com.github.damontecres.stashapp.ui.pages.MarkerTimestampPage
 import com.github.damontecres.stashapp.ui.pages.PerformerPage
+import com.github.damontecres.stashapp.ui.pages.PinEntryPage
 import com.github.damontecres.stashapp.ui.pages.PlaybackPage
 import com.github.damontecres.stashapp.ui.pages.PlaylistPlaybackPage
 import com.github.damontecres.stashapp.ui.pages.SceneDetailsPage
@@ -70,21 +74,19 @@ fun DestinationContent(
 //                    )
 
         is Destination.SettingsPin -> {
-            throw UnsupportedOperationException("Destination.SettingsPin")
+            PinEntryPage(
+                requiredPin = composeUiConfig.preferences.pinPreferences.readOnlyPin,
+                title = stringResource(R.string.enter_settings_pin),
+                onCorrectPin = {
+                    // Pop SettingsPin then open Settings so back doesn't re-prompt.
+                    navManager.goBack()
+                    navManager.navigate(Destination.Settings(PreferenceScreenOption.BASIC))
+                },
+                preventBack = false,
+                uiConfig = composeUiConfig,
+                modifier = modifier.fillMaxSize(),
+            )
         }
-
-        //                    PinEntryPage(
-//                        pinPreference = R.string.pref_key_read_only_mode_pin,
-//                        title = stringResource(R.string.enter_settings_pin),
-//                        onCorrectPin = {
-//                            // Pop Destination.SettingsPin off the stack and go to settings
-//                            // This prevents showing the PIN entry again when going back from settings
-//                            navigationManager.goBack()
-//                            navigationManager.navigate(Destination.Settings(PreferenceScreenOption.BASIC))
-//                        },
-//                        preventBack = false,
-//                        modifier = Modifier.fillMaxSize(),
-//                    )
 
         is Destination.UpdateApp -> {
             UpdateAppPage(

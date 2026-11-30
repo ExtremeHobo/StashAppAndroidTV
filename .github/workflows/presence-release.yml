@@ -12,6 +12,7 @@ on:
       - cursor/presence-pin-unlock-def2
       - cursor/pin-datastore-sync-ba55
       - cursor/presence-bootstrap-fix-2454
+      - cursor/settings-version-crash-fix-2454
   workflow_dispatch:
 
 defaults:
@@ -65,8 +66,15 @@ jobs:
 
       - name: Version names
         run: |
-          VERSION_NAME=$(git describe --tags --match 'v*' --long)
-          # GitHub release tags cannot contain some chars; keep describe form.
+          set -euo pipefail
+          # Clean semver tags only — tagging releases with prior describe strings
+          # nested into unparseable names and crashed Settings (Version.fromString).
+          RAW=$(git describe --tags --long --match 'v[0-9]*.[0-9]*.[0-9]' 2>/dev/null || true)
+          if [[ -z "${RAW}" ]]; then
+            RAW="v0.9.1-$(git rev-list --count HEAD)-g$(git rev-parse --short=7 HEAD)"
+          fi
+          # Collapse any accidental nesting to leading vX.Y.Z[-N-gHASH].
+          VERSION_NAME=$(echo "$RAW" | sed -E 's/^(v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9]+-g[0-9a-fA-F]+)?).*/\1/')
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
           echo "Release version: $VERSION_NAME"
 
