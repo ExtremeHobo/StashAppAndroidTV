@@ -38,7 +38,9 @@ jobs:
       - name: Fetch upstream
         run: |
           git remote add upstream https://github.com/damontecres/StashAppAndroidTV.git || true
-          git fetch upstream --tags
+          # Branches only — --tags fails when upstream moves develop* tags that
+          # already exist on this fork (would clobber existing tag → exit 1).
+          git fetch upstream
           git fetch origin
 
       - name: Merge upstream/main
