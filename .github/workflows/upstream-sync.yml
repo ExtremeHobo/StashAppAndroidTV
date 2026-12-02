@@ -28,7 +28,9 @@ jobs:
           ref: main
           fetch-depth: 0
           submodules: true
-          token: ${{ secrets.GITHUB_TOKEN }}
+          # Optional PAT with `workflow` scope: required to push upstream changes
+          # that touch .github/workflows/* (GITHUB_TOKEN cannot update workflows).
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Configure git
         run: |
@@ -90,6 +92,21 @@ jobs:
 
       - name: Push main
         if: steps.merge.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          git push origin main
-          echo "Pushed upstream merge to main — Presence unlock build should publish a new latest release."
+          set -euo pipefail
+          if git push origin main; then
+            echo "Pushed upstream merge to main — Presence unlock build should publish a new latest release."
+            exit 0
+          fi
+          echo "Direct push to main failed (often because upstream changed workflow files and the token lacks workflows permission)."
+          BRANCH="chore/upstream-sync-$(date -u +%Y%m%d)"
+          git checkout -B "$BRANCH"
+          if ! git push -u origin "$BRANCH"; then
+            echo "::error::Could not push merge branch either. Add repo secret UPSTREAM_SYNC_TOKEN (classic PAT with repo + workflow scopes) so sync can push .github/workflows changes."
+            exit 1
+          fi
+          gh pr create --base main --head "$BRANCH" \
+            --title "Sync upstream StashAppAndroidTV" \
+            --body "Automated merge from damontecres/StashAppAndroidTV could not push directly to main. Please review and merge to publish a new in-app update." || true
